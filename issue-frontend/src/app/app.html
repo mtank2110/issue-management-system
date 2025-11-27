@@ -1,0 +1,123 @@
+<div class="container mt-4">
+  <h2 class="text-center mb-4">Issue Management System</h2>
+
+  <!-- --- FORM SECTION --- -->
+  <div class="card p-4 mb-4 shadow-sm bg-white">
+    <h5 class="mb-3">{{ isEditing ? 'Update Issue' : 'Report New Issue' }}</h5>
+    
+    <div class="row g-3">
+      <!-- Title -->
+      <div class="col-md-6">
+        <label class="form-label">Title *</label>
+        <input type="text" class="form-control" placeholder="Brief summary" [(ngModel)]="issueObj.title">
+      </div>
+
+      <!-- Assignee -->
+      <div class="col-md-3">
+        <label class="form-label">Assignee</label>
+        <input type="text" class="form-control" placeholder="Name" [(ngModel)]="issueObj.assignee">
+      </div>
+
+      <!-- Priority -->
+      <div class="col-md-3">
+        <label class="form-label">Priority</label>
+        <select class="form-select" [(ngModel)]="issueObj.priority">
+          <option>Low</option>
+          <option>Medium</option>
+          <option>High</option>
+        </select>
+      </div>
+
+      <!-- Description -->
+      <div class="col-md-12">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="2" placeholder="Detailed explanation..." [(ngModel)]="issueObj.description"></textarea>
+      </div>
+
+      <!-- Status (Only show when Editing) -->
+      <div class="col-md-3" *ngIf="isEditing">
+        <label class="form-label">Status</label>
+        <select class="form-select" [(ngModel)]="issueObj.status">
+          <option>Open</option>
+          <option>In Progress</option>
+          <option>Resolved</option>
+          <option>Closed</option>
+        </select>
+      </div>
+
+      <!-- Buttons -->
+      <div class="col-md-12 text-end mt-3">
+        <button *ngIf="isEditing" class="btn btn-secondary me-2" (click)="resetForm()">Cancel</button>
+        <button class="btn" [ngClass]="isEditing ? 'btn-warning' : 'btn-primary'" (click)="saveIssue()">
+          {{ isEditing ? 'Update Issue' : 'Create Issue' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- --- FILTER SECTION --- -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5>Issue List</h5>
+    <div class="d-flex gap-2">
+      <select class="form-select form-select-sm" [(ngModel)]="filterPriority" (change)="applyFilter()">
+        <option value="All">All Priorities</option>
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+      </select>
+      <select class="form-select form-select-sm" [(ngModel)]="filterStatus" (change)="applyFilter()">
+        <option value="All">All Statuses</option>
+        <option>Open</option>
+        <option>In Progress</option>
+        <option>Resolved</option>
+        <option>Closed</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- --- TABLE SECTION --- -->
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Assignee</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let issue of filteredIssues">
+            <td>#{{ issue.id }}</td>
+            <td>
+              <strong>{{ issue.title }}</strong><br>
+              <small class="text-muted">{{ issue.description }}</small>
+            </td>
+            <td>
+              <span class="badge" 
+                [class.bg-success]="issue.priority === 'Low'"
+                [class.bg-warning]="issue.priority === 'Medium'"
+                [class.bg-danger]="issue.priority === 'High'">
+                {{ issue.priority }}
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-secondary">{{ issue.status }}</span>
+            </td>
+            <td>{{ issue.assignee || '-' }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary me-2" (click)="onEdit(issue)">Edit</button>
+              <button class="btn btn-sm btn-outline-danger" (click)="onDelete(issue.id)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredIssues.length === 0">
+            <td colspan="6" class="text-center py-4 text-muted">No issues found matching filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
